@@ -1,0 +1,581 @@
+/*
+ * Visual system — REQUIREMENTS §4.1 final visual spec (Western NOC style, frozen 10-28).
+ *
+ * Conflict history: an internal task brief once carried an old draft palette
+ * (#000/#0B132B/#00FFFF) and the coding agent briefly implemented it; the 10-28
+ * acceptance review found it conflicted with the frozen §4.1, so the §4.1 values
+ * were restored (docs-first rule).
+ * Fonts remain an open item (§4.1 says "no webfont"; currently self-hosted woff2 —
+ * the project owner still deciding). If the decision reverts to system fonts, change only
+ * the @font-face blocks below and --disp/--mono.
+ *
+ * Calm-by-default: cyan-blue is only hairline/status accent/chart lines;
+ * green=online, amber=degraded, red=offline; red/amber appear only on anomalies;
+ * the steady-state screen is near-monochrome.
+ *
+ * Tizen 4.0 = **Chrome/56.0.2924.0** (real TV UA, measured 10-28) CSS constraints,
+ * enforced by hand:
+ *   no grid (Ch57) → all flexbox; no flexbox `gap` (Ch84) → negative-margin method;
+ *   no `inset` (Ch87); no min()/max()/clamp() (Ch79); no aspect-ratio;
+ *   no :is()/:where(); variable fonts unusable (Ch66) → static-weight woff2 fonts.
+ */
+@font-face {
+  /* Static weights (not variable: Ch66 and below don't recognize fvar). 500/600/700/900 cover all --disp usage */
+  font-family: 'Orbitron';
+  src: url('./assets/fonts/orbitron-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Orbitron';
+  src: url('./assets/fonts/orbitron-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Orbitron';
+  src: url('./assets/fonts/orbitron-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Orbitron';
+  src: url('./assets/fonts/orbitron-900.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Share Tech Mono';
+  src: url('./assets/fonts/share-tech-mono.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  /* §4.1 final palette (frozen 10-28) — deep blue-black base + cyan-blue primary accent; zone tints stay restrained within the same family */
+  --bg: #0A0E14;
+  --p-hw: #11161F;   /* hardware: blue-black */
+  --p-sw: #0E1B1F;   /* software: teal-black */
+  --p-task: #171323; /* task: purple-black */
+  --h-hw: #5A6B85; --h-sw: #4E8A94; --h-task: #8577B5;
+  --b-hw: rgba(56, 189, 248, .10); --b-sw: rgba(56, 189, 248, .13); --b-task: rgba(150, 130, 255, .16);
+  --tx: #E6EDF3; --tx2: #8B98A9; --tx3: #56637A;
+  --acc: #38BDF8;            /* primary cyan-blue accent: hairline/highlight/chart lines */
+  --ok: #34D399;             /* online=green (§4.1: online/degraded/offline = green/amber/red) */
+  --warn: #FBBF24;           /* degraded/alert=amber (appears only on anomalies) */
+  --err: #F87171;            /* offline=red (appears only on anomalies) */
+  --mono: 'Share Tech Mono', ui-monospace, 'Noto Sans Mono CJK SC', monospace;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans CJK SC', 'Samsung One', sans-serif;
+  --disp: 'Orbitron', var(--sans);
+}
+
+/*
+ * Fluid type: the root size tracks BOTH viewport axes, so a 1536×748 TV
+ * viewport (§8#4: Tizen's real viewport, quite short) and a 1920×1080 monitor
+ * both fit one screen without scrolling. vw-only sizing overflows short
+ * viewports. Everything below is in rem, so spacing scales with type, and the
+ * "card gap ≥ 1.5× card padding" rule holds at every size.
+ * ≈14.8px @1536×748 · ≈17.5px @1920×1080 · ≈29px @3840×2160.
+ */
+html { font-size: calc(6px + .4vw + .35vh); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg); color: var(--tx);
+  font: 1rem/1.45 var(--mono);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+button, select { font-family: inherit; }
+
+.root { position: relative; height: 100vh; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
+/* /wall: interaction killed at the root (spec: pointer-events off, no hover), cursor hidden (§8#6 remote pointer), single screen. */
+.wall .root, .root.wall { pointer-events: none; cursor: none; height: 100vh; overflow: hidden; -webkit-user-select: none; user-select: none; }
+.root.wall * { cursor: none !important; }
+
+.ambient { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; }
+.amb-canvas { display: block; }
+/* CSS-only particles (§4.1 forbids Canvas/WebGL): 24 dots, slow desynced drift */
+/* 10-29: the old background rgba(...,0.08) plus inline opacity double-attenuated
+   (actually <1%, far below §4.1's 8% cap) — base color made opaque; opacity is now
+   controlled solely by Ambient's per-dot opacity. During 10-29 testing MAX_ALPHA=0.5
+   (for the original preview; spec baseline is 0.08, revert after sign-off) */
+.amb-dot { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: rgb(56, 189, 248); animation-name: ambdrift; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; }
+/* 10-29 test: drift displacement 10px→20px (spec baseline 10px, revert after sign-off) */
+@keyframes ambdrift { from { transform: translate(0, 0); } to { transform: translate(20px, -14px); } }
+
+/* ---------- header ---------- */
+.hdr { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: .7rem 1.6rem; }
+.hdr h1 { font: 600 1rem/1 var(--disp); letter-spacing: .22em; color: var(--tx2); }
+.hdr h1 em { font-style: normal; color: var(--acc); font-weight: 700; }
+.hdr h1 .mode { margin-left: 1rem; font: .68rem var(--mono); letter-spacing: .15em; color: var(--tx3); border: 1px solid #1a2440; border-radius: 3px; padding: .1rem .45rem; vertical-align: middle; }
+.hdr-r { display: flex; align-items: center; }
+.hdr-r > * { margin-left: 1rem; }
+.meta { color: var(--tx3); font-size: .8rem; }
+.meta.ok { color: var(--tx2); }
+.meta.bad { color: var(--warn); }
+.rctrl { display: flex; align-items: center; }
+.rctrl select { margin-left: .45rem; }
+select { background: #0d1630; color: var(--tx); border: 1px solid #1d2a4a; border-radius: 4px; padding: .15rem .35rem; font-size: .8rem; cursor: pointer; }
+.rbtn { background: none; border: 1px solid #1d2a4a; color: var(--tx2); border-radius: 4px; width: 1.8rem; height: 1.6rem; font-size: .95rem; line-height: 1; cursor: pointer; }
+.rbtn:hover { color: var(--acc); border-color: var(--acc); }
+.rbtn:disabled { opacity: .5; cursor: default; }
+.cd { font: 600 .85rem var(--disp); color: var(--acc); min-width: 3.2rem; text-align: right; letter-spacing: .05em; }
+
+/* ---------- banners ---------- */
+.stale { position: relative; z-index: 3; background: var(--warn); color: #000; font: 600 .85rem var(--mono); padding: .35rem 1.6rem; letter-spacing: .03em; }
+.alarm-tag { position: relative; z-index: 2; margin: 0 1.6rem; color: var(--warn); font: 700 .85rem var(--disp); letter-spacing: .18em; }
+
+/* ---------- grid / zones ---------- */
+/* v53 four bands (§4.1, cards.tsx BANDS). board bottom padding 1rem→0: the last
+ * row's card margin-bottom 1.1rem already serves as bottom whitespace; adding both
+ * would be 2.1rem, unaffordable on the short (748) viewport. Flex weights only
+ * distribute leftover slack: after calibration the wall has ≈0 slack, so they are
+ * fallbacks (e.g. mid-size viewports beyond calibration), not row-height drivers —
+ * row heights come from the .cards-* coefficients below. Weights mirror card-height
+ * share. Bottom band has no h2: distance to the previous row = card margin-bottom
+ * 1.1 + .35 = 1.45rem, titled bands = 1.1 + .55 + h2 1.16 = 2.81rem; .35 beats 0 —
+ * two rows still read as separate rows, not one block. */
+.board { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; padding: .2rem 1.6rem 0; min-height: 0; }
+.zone { display: flex; align-items: stretch; gap: .45rem; margin-top: .55rem; min-height: 0; }
+.zone.b-hw-big { flex: 1.1 1 auto; }
+.zone.b-sw, .zone.b-task { flex: 1 1 auto; }
+.zone.b-hw-small { flex: .9 1 auto; margin-top: .35rem; padding-left: 1.6rem; }
+/* v54 (11-10) zone labels verticalized: writing-mode vertical-rl stands the
+ * two-character labels (hardware/software/task) upright on the left of the zone bar,
+ * vertically centered — they take no inline vertical space, only a fixed horizontal
+ * column (1.1rem + .45rem gap); the card column shifts right to align accordingly.
+ * hw-small has no label; same-width padding-left keeps its card column aligned with
+ * hw-big (reads as a single column). */
+.zone h2 {
+  writing-mode: vertical-rl; direction: rtl;
+  font: 600 .68rem/1.25 var(--disp); letter-spacing: .3em;
+  width: 1.1rem; margin: 0; white-space: nowrap; user-select: none; flex: none;
+  display: flex; align-items: center;
+}
+.zone.z-hw h2 { color: var(--h-hw); }
+.zone.z-sw h2 { color: var(--h-sw); }
+.zone.z-task h2 { color: var(--h-task); }
+
+/* Card gap 1.7rem ≥ 1.5 × max card padding 1.1rem (layout rule). No dividers between cards: whitespace is the separator.
+ * Flexbox method (Ch56: no grid, no flex gap). Column width = (100% − n×gap)/n + margin-right:gap
+ * → the row box is exactly 100%, no wrap-slack problem.
+ * ⚠ Never use the "container negative margin absorbs the trailing gap" method: the wrap
+ * calculation counts every card's margin while the row box = W + gap > container → the
+ * last card gets pushed onto the next row (measured 10-28: big card alone took a whole
+ * row, board height +300px).
+ * Cost: a 1.7rem gap at row end (nearly symmetric with board's 1.6rem left padding;
+ * visually it acts as right padding). flex-grow spreads sub-pixel slack back into columns.
+ * Height: % on .cards is impossible (card height ↔ flex container height ↔ zone content
+ * basis = circular dependency; board measured ballooned to 1557px). Use an absolute
+ * budget instead: 100vh − X. Baseline (v53): big .278 / small .222 / sw·task each .25
+ * (sum=1, kept from the original grid shares). v54 (11-10 the project owner): row 2 (sw: Hermes +
+ * two elites) overflowed its content, so .25→.3375 ("+35%"); the other three rows give
+ * back proportionally (×.875) to keep sum≈1 with no clipping: big .278→.243, small
+ * .222→.194, task .25→.219. Narrow screens use height:auto (min-height 8rem), not
+ * bound by this budget.
+ * X = 12.7rem (v53 recalibration, originally 11.6rem), itemized for /wall (rem; 1536×748
+ * and 1080p measure the same because all overhead is rem): hdr 2.56 + board top .2 +
+ * h2×3 3.48 (each .66+.5) + zone margin 1.65 (.55×3) + bottom-band margin .35 + card
+ * margin-bottom×4 4.4 = 12.64 → take 12.7. On the wall zones shrink exactly zero and
+ * 1.1rem stays at the bottom. The task brief's starting value 12.1 (11.6+.5) is .54rem
+ * short of the overhead — zones would shrink and cards overflow the zone box, so it was
+ * rejected.
+ * Ceiling: X ≤ 13.1rem, else the three small-card rows on a 748 viewport (NAS/Tailscale
+ * content 123.1px, ÷ .222) start clipping; current card height 124px, measured headroom
+ * only .9px. Adding a card line or enlarging type requires recalibration.
+ * desk adds foot 2.2 and taller hdr .44: overhead 15.3rem; the excess 2.6rem is absorbed
+ * by the 4 zones shrinking proportionally, ≈.65rem per band < card margin-bottom 1.1rem,
+ * so cards eat only into their own bottom margin and never touch the next band's h2
+ * (pre-v53 desk exceeded 4.3rem and small cards pressed onto the "software" h2).
+ * Rejected X=15.3 and a desk-only constant: the former clips the wall at 748, the latter
+ * forks the mode (App.tsx single-tree convention).
+ * Failure condition: screens beyond 1080p (rem grows with vw/vh, overhead constants no
+ * longer scale proportionally) need recalibration. */
+.cards { flex: 1; display: flex; flex-wrap: wrap; min-height: 0; }
+.cards > .card { margin-right: 1.7rem; margin-bottom: 1.1rem; flex-grow: 1; flex-shrink: 0; }
+.cards-hw .card { width: calc(25% - 1.7rem); height: calc((100vh - 12.7rem) * .194); }
+.cards-hw .card.big { width: calc(50% - 1.7rem); height: calc((100vh - 12.7rem) * .243); }
+.cards-sw > .card { width: calc(33.333% - 1.7rem); height: calc((100vh - 12.7rem) * .3375); }
+.cards-task > .card { width: calc(33.333% - 1.7rem); height: calc((100vh - 12.7rem) * .219); }
+
+/* ---------- card ---------- */
+.card {
+  position: relative; min-width: 0; overflow: hidden;
+  border: 1px solid var(--b-hw); border-radius: .5rem;
+  padding: .8rem 1.1rem; display: flex; flex-direction: column;
+  transition: border-color .15s, box-shadow .15s;
+}
+.card.z-hw { background: var(--p-hw); }
+.card.z-sw { background: var(--p-sw); border-color: var(--b-sw); }
+.card.z-task { background: var(--p-task); border-color: var(--b-task); }
+.card.small { padding: .65rem .85rem; }
+.card.pending { opacity: .55; }
+
+.ch { display: flex; align-items: center; font: 500 .82rem/1.2 var(--sans); color: var(--tx2); letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dot { width: .5rem; height: .5rem; border-radius: 50%; flex: none; margin-right: .55rem; background: var(--tx3); }
+.dot.ok { background: var(--ok); box-shadow: 0 0 4px rgba(52, 211, 153, .55); }
+.dot.warn { background: var(--warn); box-shadow: 0 0 6px rgba(251, 191, 36, .7); }
+.dot.off { background: var(--err); box-shadow: 0 0 6px rgba(248, 113, 113, .7); }
+
+/* v53.1 (11-02 fix "text bottoms got cut"): overflow hidden→visible.
+ * Orbitron's metric box (ascent+descent ≈1.27em) is taller than the 1.1 line-box; glyphs
+ * protrude ~2px above and below and were clipped by overflow:hidden — measured on both
+ * machines: 12/12 cards, all viewports, cv>b clipped 1.8–3.8px (the project owner 11-02: "some text
+ * bottoms got cut", in both interactive and wall). With visible the glyphs are complete;
+ * overly long horizontal values are still contained by .card's overflow:hidden (they won't
+ * escape the card), the cost being loss of text-overflow:ellipsis (value lines are short
+ * anyway — negligible). Don't revert to hidden: the clipping recurs. */
+.cv { margin-top: .35rem; line-height: 1.1; white-space: nowrap; overflow: visible; }
+.cv b { font: 600 1.85rem/1.1 var(--disp); letter-spacing: .02em; color: var(--tx); }
+.card.big .cv b { font-size: 2.55rem; }
+.card.small .cv b { font-size: 1.6rem; }
+.cv small { font: .78rem var(--mono); color: var(--tx2); margin-left: .45rem; }
+
+.cs { margin-top: auto; padding-top: .4rem; font-size: .8rem; line-height: 1.5; color: var(--tx2); }
+.cs > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Big cards: 4 secondary lines in a 2×2 flex wrap (Ch56 has no grid). Keeps them at the same height budget as small cards on short TV viewports. */
+.card.big .cs { display: flex; flex-wrap: wrap; margin-right: -1.4rem; font-size: .86rem; }
+.card.big .cs > span { width: calc(50% - 1.4rem); margin-right: 1.4rem; }
+.card.small .cs { font-size: .76rem; }
+/* v54 (11-10): elite cards gained a 4th sub line ("task"). 4 sub lines must fit the
+ * fixed row height, so size/line-height/top padding are tightened to guarantee no
+ * clipping (non-elite cards keep the original .8rem/1.5). */
+.card.elite .cs { font-size: .76rem; line-height: 1.35; padding-top: .3rem; }
+.cs b { color: var(--tx); font-weight: 400; }
+.hl-hot { color: var(--warn) !important; }
+.hl-crit { color: var(--err) !important; font-weight: 600; }
+.up { color: var(--acc); } .dn { color: var(--tx3); }
+
+/*
+ * Elite card frame (§4.1, NInfer only — the sole elite card after 9B retired 11-03):
+ * thick cyan-blue border + four corner brackets + inner chamfer band + glow blur ∝ GPU
+ * power (--glow 0..1, inlined by Card.tsx, computed by eliteGlow).
+ * Cascade: must come after .card.z-sw (equal specificity, else background/border-color get
+ * overridden) and before .card.warn/.offline (anomaly semantics win). The latter two only
+ * change border-color/box-shadow, so during anomalies the frame width stays at the elite
+ * value while the glow yields — amber covering the glow in warn state is intentional:
+ * anomalies matter more than load.
+ * Strength via blur rather than alpha: Ch56's calc() only reliably applies to lengths (see
+ * task brief), so it isn't used inside alpha.
+ * Corner brackets = 8 linear-gradient layers assembling four L-shaped marks (Ch56
+ * multi-background ✓, two-position color-stop syntax Ch25+ ✓); the base layer var(--p-sw)
+ * goes last; the alarm keyframe animates background-color (under the gradients), still
+ * effective.
+ * transition instead of keyframe: a data-driven metric that spends no ambient-animation
+ * budget (§4.1); .9s is smooth enough for 30s polling. .card doesn't clip its own
+ * box-shadow (overflow clips children only), so the 34px glow lands in the card gap.
+ * Failure condition: if var()→calc()→box-shadow fails wholesale on real Ch56 hardware, it
+ * degrades to border + corner brackets only (TV-measured item).
+ * v53.1 (the original TV test: "not elite enough"): 2px/.6 → 3px/.9 — border, corner
+ * brackets, chamfer band and glow all strengthened.
+ */
+.card.elite {
+  border: 3px solid rgba(56, 189, 248, .9); /* v53.1 strengthened; spec to be rewritten after sign-off */
+  background:
+    /* Corner brackets: legs 26px long, 3px thick, near-white — must be clearly brighter
+       than the border color (v53.1a used bright cyan rgba(125,211,252), nearly the same
+       as the cyan border and still indistinguishable at 2x zoom); inset 5px so they read
+       as separate elements off the border's rounded curve. Legs = solid single-color
+       gradients filling the box; the shape is cut entirely by background-size (v53.1c
+       fix: the two-position stop `0 3px` made the gradient turn transparent after 3px,
+       chopping each leg into a 3×3 corner dot). */
+    linear-gradient(rgba(236, 254, 255, .9)) 5px 5px              / 26px 3px no-repeat, /* top-left horizontal */
+    linear-gradient(rgba(236, 254, 255, .9)) left 5px top 5px     / 3px 26px no-repeat,  /* top-left vertical */
+    linear-gradient(rgba(236, 254, 255, .9)) right 5px top        / 26px 3px no-repeat,  /* top-right horizontal */
+    linear-gradient(rgba(236, 254, 255, .9)) right top 5px        / 3px 26px no-repeat,  /* top-right vertical */
+    linear-gradient(rgba(236, 254, 255, .9)) left 5px bottom 5px  / 26px 3px no-repeat,  /* bottom-left horizontal */
+    linear-gradient(rgba(236, 254, 255, .9)) left 5px bottom      / 3px 26px no-repeat,  /* bottom-left vertical */
+    linear-gradient(rgba(236, 254, 255, .9)) right 5px bottom     / 26px 3px no-repeat,  /* bottom-right horizontal */
+    linear-gradient(rgba(236, 254, 255, .9)) right bottom 5px     / 3px 26px no-repeat,  /* bottom-right vertical */
+    var(--p-sw);
+  box-shadow:
+    0 0 8px rgba(56, 189, 248, .3),                       /* constant faint base glow (v53.1a: 8px/.3 — don't steal the dynamic layer's expressiveness) */
+    0 0 calc(var(--glow, 0) * 38px) rgba(56, 189, 248, .65),/* dynamic glow ∝ power draw (v53.1a: 38px/.65, wider dynamic range) */
+    inset 0 0 0 1px rgba(125, 211, 252, .6),              /* inner hairline (v53.1a brightened to .6) */
+    inset 0 0 0 5px rgba(56, 189, 248, .22);              /* inner chamfer band (v53.1a: 4px/.15→5px/.22, visible at TV viewing distance) */
+  transition: box-shadow .9s ease, border-color .15s;
+}
+
+/* 11-03 the original call: engine idle (online but no request completed in the 1m window) →
+ * dim the whole elite frame (border .9→.3, corner brackets dimmed, glow extinguished — the
+ * dynamic glow layer removed from box-shadow; --glow stays purely power-driven, so v53's
+ * glow assertion reading the variable is unaffected). :not(.warn/.offline) keeps anomaly
+ * states priority (same cascade principle as the .card.elite comment: anomalies matter more
+ * than load/idle). Ch56-safe: alpha literals, no calc inside colors. */
+.card.elite.idle:not(.warn):not(.offline) {
+  border-color: rgba(56, 189, 248, .3);
+  background:
+    linear-gradient(rgba(236, 254, 255, .3)) 5px 5px              / 26px 3px no-repeat,
+    linear-gradient(rgba(236, 254, 255, .3)) left 5px top 5px     / 3px 26px no-repeat,
+    linear-gradient(rgba(236, 254, 255, .3)) right 5px top        / 26px 3px no-repeat,
+    linear-gradient(rgba(236, 254, 255, .3)) right top 5px        / 3px 26px no-repeat,
+    linear-gradient(rgba(236, 254, 255, .3)) left 5px bottom 5px  / 26px 3px no-repeat,
+    linear-gradient(rgba(236, 254, 255, .3)) left bottom 5px      / 3px 26px no-repeat,
+    linear-gradient(rgba(236, 254, 255, .3)) right 5px bottom     / 26px 3px no-repeat,
+    linear-gradient(rgba(236, 254, 255, .3)) right bottom 5px     / 3px 26px no-repeat,
+    var(--p-sw);
+  box-shadow:
+    0 0 6px rgba(56, 189, 248, .1),
+    inset 0 0 0 1px rgba(125, 211, 252, .25),
+    inset 0 0 0 5px rgba(56, 189, 248, .12);
+}
+
+/* single-card anomalies: 1px glow, blur ≤12px (§4.1) */
+.card.warn { border-color: rgba(251, 191, 36, .55); box-shadow: 0 0 10px rgba(251, 191, 36, .18); }
+.card.offline { border-color: rgba(248, 113, 113, .65); box-shadow: 0 0 12px rgba(248, 113, 113, .22); }
+.card.offline .cv b { color: var(--err); }
+.card.offline .cv small { color: var(--tx2); white-space: normal; }
+
+/* desk-only interaction affordances */
+.card.interactive { cursor: pointer; }
+.card.interactive:hover, .card.interactive:focus { outline: none; border-color: rgba(56, 189, 248, .55); }
+.card.selected { border-color: var(--acc); }
+
+.foot { position: relative; z-index: 1; padding: .2rem 1.6rem .8rem; color: var(--tx3); font-size: .72rem; text-align: center; }
+kbd { border: 1px solid #1d2a4a; border-radius: 3px; padding: 0 .3rem; font: .68rem var(--mono); background: var(--bg); margin: 0 .1rem; }
+
+/* ---------- /wall ambient layer #2: status-light breathing (§4.1: online 2–3s 0.6→1, degraded amber breathes, offline red is STEADY) ---------- */
+@keyframes breathe { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
+.wall .dot.ok { animation: breathe 2.6s ease-in-out infinite; }
+.wall .dot.warn { animation: breathe 2.2s ease-in-out infinite; }
+.wall .dot.off { animation: none; opacity: 1; }
+/* value change fade, 300ms, wall only (Card.tsx Fade) */
+@keyframes vfade { from { opacity: .25; } to { opacity: 1; } }
+.wall .fade { animation: vfade .3s ease-out; }
+
+/*
+ * Screen-wide alarm (§4.1 alert retone): 2s amber pulse, panel colours interpolate
+ * 15% toward #FFBF00 and back. No audio. The class comes off when the alarm
+ * clears, so recovery is automatic.
+ * The 15% mixes are precomputed hex against §4.1 final base colors, e.g. 0.85·#11161F + 0.15·#FBBF24 = #342F20.
+ * I didn't use var() inside @keyframes or @property interpolation: @property is
+ * Ch85+, and var-in-keyframes is shaky on old engines.
+ * Applies in both modes: it's an alert, not ambient decoration.
+ */
+@keyframes pulse-hw { 0%, 100% { background-color: #11161F; } 50% { background-color: #342F20; } }
+@keyframes pulse-sw { 0%, 100% { background-color: #0E1B1F; } 50% { background-color: #323420; } }
+@keyframes pulse-task { 0%, 100% { background-color: #171323; } 50% { background-color: #392D23; } }
+@keyframes pulse-bg { 0%, 100% { background-color: #0A0E14; } 50% { background-color: #2E2916; } }
+.alarm.root { animation: pulse-bg 2s ease-in-out infinite; }
+.alarm .card.z-hw { animation: pulse-hw 2s ease-in-out infinite; }
+.alarm .card.z-sw { animation: pulse-sw 2s ease-in-out infinite; }
+.alarm .card.z-task { animation: pulse-task 2s ease-in-out infinite; }
+
+/* ---------- hover tip (desk) ---------- */
+.tip { position: fixed; z-index: 90; pointer-events: none; background: #000; border: 1px solid var(--acc); border-radius: 4px; padding: .3rem .6rem; font-size: .78rem; color: var(--tx); box-shadow: 0 6px 18px rgba(0, 0, 0, .6); white-space: nowrap; }
+
+/* ---------- detail panel (desk) ---------- */
+/*
+ * While the panel is open, the board reserves the panel's width instead of being
+ * overlapped. The prototype's overlay covered the whole right column (Tailscale/
+ * Bonsai/cron), so "click another card to switch" was impossible for those cards.
+ * Only on wide screens: below 1280px, reserving 480px would crush the grid, so
+ * the panel overlays there (and Esc / × / same-card click still close it).
+ * Desk-only by construction: the wall never opens a panel.
+ */
+@media (min-width: 1280px) { .panel-open .board, .panel-open .hdr, .panel-open .foot { margin-right: 480px; } }
+.panel { position: fixed; top: 0; right: 0; z-index: 50; width: 480px; max-width: 100vw; height: 100vh; display: flex; flex-direction: column; background: #070d1f; border-left: 1px solid rgba(56, 189, 248, .25); box-shadow: -24px 0 48px rgba(0, 0, 0, .6); font-size: 13px; }
+.ph { display: flex; align-items: center; padding: 14px 18px; border-bottom: 1px solid #16203a; font: 600 15px var(--sans); }
+.ph button { margin-left: auto; background: none; border: 1px solid #1d2a4a; color: var(--tx2); border-radius: 4px; width: 26px; height: 26px; cursor: pointer; font-size: 14px; line-height: 1; }
+.ph button:hover { color: var(--tx); border-color: var(--tx2); }
+.pbody { flex: 1; overflow-y: auto; padding: 16px 18px 24px; }
+.pbody > section, .pbody > .pfoot { margin-bottom: 18px; }
+.st { font: 600 10px var(--disp); letter-spacing: .25em; color: var(--tx3); margin-bottom: 8px; }
+.fgrid { display: flex; flex-wrap: wrap; margin-right: -14px; }
+.fgrid > div { display: flex; justify-content: space-between; border-bottom: 1px dashed #16203a; padding-bottom: 5px; min-width: 0; width: calc(50% - 14px); margin-right: 14px; margin-bottom: 8px; }
+.fgrid > div.w { width: calc(100% - 14px); } /* long-value row spans both columns (URLs etc.), no awkward wrapping */
+.fgrid span { color: var(--tx2); margin-right: 8px; flex: none; }
+/* break-word (not break-all): only break when a single token truly overflows, never split "50.5°C" */
+.fgrid b { font-weight: 400; text-align: right; word-break: break-word; }
+
+.tlist .ti { display: flex; justify-content: space-between; border-bottom: 1px dashed #16203a; padding: 0 0 6px; margin-bottom: 6px; font-size: 12.5px; }
+.tlist .ti span { color: var(--tx2); margin-right: 10px; }
+.tlist .ti b { font-weight: 400; text-align: right; flex: none; max-width: 45%; }
+.tlist .ti b.dn { color: var(--tx3); }
+
+.dsum { width: 100%; display: flex; flex-wrap: wrap; align-items: center; text-align: left; font-size: 12.5px; color: var(--tx2); cursor: pointer; border: 1px solid #16203a; border-radius: 6px; padding: 8px 12px; background: #0b1328; }
+.dsum > span { margin-right: 6px; }
+.dsum b { color: var(--tx); font-weight: 400; }
+.dsum:hover { border-color: var(--tx3); }
+.dsum .arr { margin-left: auto; margin-right: 0; transition: transform .15s; }
+.dsum.exp .arr { transform: rotate(180deg); }
+.dlist { margin-top: 8px; cursor: pointer; }
+.drow { display: flex; flex-wrap: wrap; align-items: center; font-size: 12px; margin-bottom: 8px; }
+.drow > * { margin-right: 10px; margin-bottom: 2px; }
+.drow .tgt { width: 96px; flex: none; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dbar { height: 6px; background: #16203a; border-radius: 3px; overflow: hidden; flex: 1; }
+.dbar i { display: block; height: 100%; background: var(--acc); opacity: .55; border-radius: 3px; }
+.dbar i.hot { background: var(--warn); opacity: 1; }
+.dbar i.crit { background: var(--err); opacity: 1; }
+.drow .pct { width: 110px; flex: none; text-align: right; color: var(--tx2); }
+.drow .pct.hot { color: var(--warn); font-weight: 600; }
+.drow .pct.crit { color: var(--err); font-weight: 600; }
+.drow .dev { width: 100%; margin-right: 0; color: var(--tx3); font-size: 11px; }
+
+.trow { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.trow > * { margin-right: 8px; }
+.trow select { font-size: 12.5px; padding: 4px 6px; }
+.badge { font-size: 11px; border: 1px solid #1d2a4a; border-radius: 3px; padding: 1px 7px; color: var(--tx2); }
+.badge.real { border-color: var(--acc); color: var(--acc); }
+.badge.na { border-color: var(--tx3); color: var(--tx3); }
+.rbtns { display: flex; margin-left: auto; margin-right: 0 !important; }
+.rbtns button { margin-left: 4px; background: none; border: 1px solid #1d2a4a; color: var(--tx2); border-radius: 4px; padding: 3px 10px; cursor: pointer; font-size: 12px; }
+.rbtns button.on { border-color: var(--acc); color: var(--acc); }
+.chartwrap { position: relative; background: #0b1328; border: 1px solid #16203a; border-radius: 6px; overflow: hidden; }
+.chartwrap svg { display: block; width: 100%; height: auto; }
+.chartwrap .grid { stroke: #16203a; stroke-width: 1; }
+.chartwrap .ax { font: 11px var(--mono); fill: var(--tx3); }
+.chartwrap .ax.thr { fill: var(--err); }
+.ph-box .ph-msg { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 24px; }
+.ph-msg b { font: 600 14px var(--disp); letter-spacing: .08em; color: var(--tx2); margin-bottom: 8px; }
+.ph-msg span { font-size: 12px; color: var(--tx2); margin-bottom: 4px; }
+.ph-msg span.dn { color: var(--tx3); font-size: 11px; }
+.readout { position: absolute; pointer-events: none; background: #000; border: 1px solid var(--acc); border-radius: 4px; padding: 3px 8px; font-size: 12px; white-space: nowrap; z-index: 2; }
+.abar { display: flex; align-items: center; margin-top: 8px; font-size: 12px; color: var(--tx2); min-height: 26px; }
+.abar > * { margin-right: 8px; }
+.abar .err { color: var(--err); }
+.abar button { background: none; border: 1px solid var(--err); color: var(--err); border-radius: 4px; padding: 3px 10px; cursor: pointer; font-size: 12px; }
+.abar button.rst { border-color: #1d2a4a; color: var(--tx2); }
+
+.pfoot button { background: none; border: 1px solid #1d2a4a; color: var(--tx2); border-radius: 4px; padding: 5px 12px; cursor: pointer; font-size: 12px; }
+.pfoot button:hover { color: var(--tx); border-color: var(--tx2); }
+
+.modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 80; background: rgba(0, 0, 0, .72); display: flex; align-items: center; justify-content: center; }
+.mbox { width: 720px; max-width: 92vw; max-height: 80vh; display: flex; flex-direction: column; background: #070d1f; border: 1px solid #1d2a4a; border-radius: 8px; }
+.mh { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid #16203a; font: 600 14px var(--sans); }
+.mh button { margin-left: auto; background: none; border: 1px solid #1d2a4a; color: var(--tx2); border-radius: 4px; width: 24px; height: 24px; cursor: pointer; }
+.mbox pre { overflow: auto; padding: 14px 16px; font: 12px/1.55 var(--mono); color: var(--tx2); white-space: pre-wrap; word-break: break-all; }
+
+/* narrow screens (tablet/phone, §4.1 mobile-friendly): collapse to fewer columns and allow scrolling (desk only; the wall is a TV) */
+/* v60 (11-16 responsive helps phone/tablet, type slightly larger): two
+   breakpoints — ≤900 tablet tier + ≤560 phone tier. All changes live inside media queries;
+   the TV (1536×748)/1080p desktop layout is untouched word for word. Ch56 red lines
+   respected: no clamp/min()/max(), no grid, no flex gap, no inset. */
+/* v60 tablet landscape tier (901–1279, iPad landscape 1024×768 / small tablet 1200×800):
+   the fluid formula calc(6px+.4vw+.35vh) is calibrated for 1536+/1080p and yields only
+   12.8–13.9px root size in this window (measured 1024×768 = 12.78px) — the main cause of
+   "text too small" on tablets. Set 15px; the fixed card-height budget (100vh−12.7rem)×share
+   shrinks in sync with rem; clip=0 measured per viewport, cleared. */
+@media (min-width: 901px) and (max-width: 1279px) {
+  html { font-size: 15px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+}
+@media (max-width: 900px) {
+  /* v60 font enlarge: 14px→16px, whole site scales proportionally via rem (big value
+     .cv b 29.6px, sub lines .cs 12.8px). text-size-adjust prevents iOS auto font
+     inflation (Ch56 accepts the -webkit- prefix; harmless).
+     "Spec baseline is 14; rewrite §4.1 after sign-off" */
+  html { font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  /* v51.23 (the project owner reported overlap on phone, 11-02): narrow screens reduce columns →
+     more rows; with fixed card height (calc budget), zone content exceeds the board
+     budget; default flex-shrink + min-height:0 squashes zones, cards physically overflow
+     onto the next zone. Disable shrinking → page grows and scrolls per the promised
+     "allow scrolling". Note: .zone.z-* (0,2,0) is required to override the
+     .zone.b-*{flex:… 1 auto} weight rules (the flex shorthand includes shrink:1; equal
+     0,2,0, wins by appearing later here) — plain .zone (0,1,0) measurably loses
+     (board/cards took effect while zone didn't — that's why). */
+  .board, .cards { flex-shrink: 0; }
+  .zone.z-hw, .zone.z-sw, .zone.z-task { flex: none; }
+  /* The real root-cause fix for narrow screens is this line (v51.24, the original second
+     feedback "the footer bar wedged between two cards"): .root is a height:100vh flex
+     container; board's flex-basis:0%+grow:1 fills only the "remaining space" (e.g. 321px),
+     content is 801px and overflows the box, while foot is pinned at the bottom of the
+     100vh frame — while scrolling, foot overlaps the overflowed cards (visually the footer
+     bar wedged between Hermes/NInfer). With height:auto, root grows with content: board
+     takes its full content height and foot lands at the true document end. */
+  .root { height: auto; }
+  /* Fixed card height (100vh−12.7rem)×.25 on short viewports (phone 427px tall → 66px)
+     can't fit the content (~105px) and overflow:hidden clipped it. A subtler trap (found
+     via screenshot forensics in v51.24): .cs has margin-top:auto pinning it to the bottom,
+     so when the box can't fit, flex shrinks the other children; .cv's min-height:auto
+     zeroes out because of overflow:hidden → it can shrink to 0: .big cards' title (.ch
+     1px) and big status value (.cv 4px) got crushed away, leaving only metric lines.
+     height:auto lets cards grow with content; rows still stretch-align; clipping and
+     collapse both disappear. */
+  .cards-hw .card, .cards-hw .card.big, .cards-sw > .card, .cards-task > .card { height: auto; min-height: 8rem; }
+  .cards-hw .card, .cards-hw .card.big { width: calc(50% - 1.7rem); }
+  /* v60 horizontal-overflow fix: .cards{flex:1}'s min-width:auto gets pushed wider by
+     the min-content of .cs nowrap long text (task card measured 405px wide, right edge
+     449 > 390 viewport, whole page scrolls horizontally, scrollW=484). min-width:0
+     returns the container to zone width; long text is caught by .cs ellipsis. */
+  .cards { min-width: 0; }
+  /* v60 tablet tier (561–900): sw/task two columns, making full use of 768–900 width */
+  .cards-sw > .card, .cards-task > .card { width: calc(50% - 1.7rem); }
+  .card.big .cs > span { width: 100%; margin-right: 0; }
+  /* v60 detail panel font size 13px→14px (px value, one notch up with the narrow tier) */
+  .panel { font-size: 14px; }
+}
+
+/* v60 phone tier (≤560): everything single column + narrower margins. Desktop's 1.6rem
+   side margins total 44.8px and eat 11.5% of a 390px viewport; reduced to .9rem to give
+   cards content width. Header may wrap: title+DESK+refresh+dropdown don't fit on one line
+   at 390px (measured: crammed flush against the screen edge). */
+@media (max-width: 560px) {
+  .cards-hw .card, .cards-hw .card.big,
+  .cards-sw > .card, .cards-task > .card { width: calc(100% - 1.7rem); }
+  .hdr { flex-wrap: wrap; padding: .6rem .9rem .75rem; }
+  .hdr-r { margin-top: .4rem; }
+  .hdr-r > * { margin-left: .55rem; }
+  .hdr-r > *:first-child { margin-left: 0; }
+  .stale { padding-left: .9rem; padding-right: .9rem; }
+  .alarm-tag { margin-left: .9rem; margin-right: .9rem; }
+  .board { padding-left: .9rem; padding-right: .9rem; }
+  .zone.b-hw-small { padding-left: .9rem; }
+  .foot { padding-left: .9rem; padding-right: .9rem; }
+  /* Phone sub-line font one more notch up (.85rem ≈ 13.6px under a 16px root); elite
+     card .cs is (0,3,0) and outranks .cs, so it must be raised separately at equal
+     specificity (narrow-screen card heights are already height:auto — no row-height budget
+     consumed). v60 addition: sub lines drop nowrap and may wrap — a single phone column
+     is 307px wide and can't hold a full long metric string; nowrap+ellipsis truncated key
+     data into ellipses (measured: model name / per-request avg / launch params all cut).
+     Card height is already height:auto, so wrapping only grows the card, never clips. */
+  .cs { font-size: .85rem; }
+  .cs > span { white-space: normal; text-overflow: clip; }
+  .card.small .cs { font-size: .82rem; }
+  .card.elite .cs { font-size: .8rem; }
+  .panel { font-size: 15px; }
+}
+
+/* v53.2 (the project owner 11-02 "some card titles are still clipped", display window 975×533
+   @dpr2.625): short viewports miss max-width:900 → desktop layout forced; fixed card
+   height (100vh−12.7rem)×.25 ≈96px can't fit the content (title+big value+metric
+   line+padding ≈110px) → flex crushes .ch (overflow:hidden zeroes its min-height:auto)
+   to 0 → titles keep only the lower half (top cut off; reproduced live on host/tailnet
+   cards). Same remedy as the narrow-screen path: root grows with content, cards grow with
+   content; width rules unchanged (short-but-wide still multi-column). desk: page scrolls,
+   everything visible; wall: .root.wall has higher specificity and stays 100vh+hidden — the
+   bottom of small windows gets clipped but titles/big values stay complete (wall is a
+   single-screen design; when the window falls below the design envelope, the bottom is
+   sacrificed first). 1536×748 and 1080p are both >600, unaffected (TV and calibration
+   targets stay as-is). */
+@media (max-height: 600px) {
+  .board, .cards { flex-shrink: 0; }
+  .zone.z-hw, .zone.z-sw, .zone.z-task { flex: none; }
+  .root { height: auto; }
+  .cards-hw .card, .cards-hw .card.big, .cards-sw > .card, .cards-task > .card { height: auto; min-height: 8rem; }
+}
+
+/* /twin (L3 3D digital twin, §4.3): floating diorama background = cobalt-blue → royal-blue gradient + slight corner darkening (aligned to notes/l3-final-render-v3.jpg) */
+/* v9 (background too dark): brightened overall by one notch, corner darkening 0.55→0.35 */
+.twin-stage { position: fixed; inset: 0; overflow: hidden; background:
+  radial-gradient(120% 95% at 50% 30%, rgba(6, 8, 40, 0) 42%, rgba(6, 8, 40, .35) 100%),
+  linear-gradient(180deg, #2f4f92 0%, #2f4f92 22%, #6f97cc 55%, #a9c6ec 100%); } /* v53.9: sky colors — the flat top 22% = the water horizon's fade target color (#2f4f92 matches exactly → seamless sea-sky boundary); the bright bottom is covered by the water surface */
+.twin-stage canvas { display: block; }
+.twin-tag { position: absolute; left: 14px; bottom: 10px; font: 12px var(--mono, monospace); color: rgba(255, 255, 255, .45); pointer-events: none; }
+
+/* Inference-mode switch bar (11-18, DetailPanel, desktop only) */
+.mchips { display: flex; flex-wrap: wrap; margin-right: -10px; }
+.mchip { font: 500 12px var(--disp); color: var(--tx2); background: #10192e;
+  border: 1px solid #1c2942; border-radius: 999px; padding: 6px 14px;
+  margin-right: 10px; margin-bottom: 8px; cursor: pointer; }
+.mchip.on { color: #0c1018; background: var(--ok, #3ddc97); border-color: transparent; font-weight: 700; }
+.mchip:disabled { opacity: .45; cursor: default; }
+.mdesc { background: #0d1526; border: 1px solid #1c2942; border-radius: 10px;
+  padding: 10px 12px; margin: 2px 0 10px; font-size: 12px; line-height: 1.7; color: var(--tx2); }
+.mdesc b { color: var(--tx1, #e6edf7); }
+.mbtn { font: 600 12px var(--disp); color: #0c1018; background: var(--warn, #f5b83d);
+  border: 0; border-radius: 8px; padding: 7px 16px; margin-top: 8px; cursor: pointer; }
+.mbtn:disabled { opacity: .45; cursor: default; }
+.mnote { font-size: 11px; color: var(--tx3); margin-bottom: 8px; word-break: break-all; }
+
+/* ---- Language toggle (11-18 bilingual layer): small-face rbtn ---- */
+.rbtn.lang { font: 700 11px var(--disp, monospace); letter-spacing: .06em; min-width: 44px; }

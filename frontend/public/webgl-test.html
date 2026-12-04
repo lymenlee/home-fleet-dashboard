@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebGL Diagnostics</title>
+<style>
+  html, body { margin: 0; background: #000; color: #4f4; font: 22px/1.6 monospace; padding: 24px; }
+  h1 { font-size: 26px; margin: 0 0 12px; }
+  pre { white-space: pre-wrap; margin: 0 0 12px; }
+  canvas { border: 1px solid #333; }
+  .big { font-size: 30px; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>WebGL Diagnostics</h1>
+<pre id="out">Measuring frame rate for 5 seconds…</pre>
+<canvas id="c" width="320" height="320"></canvas>
+<script>
+/* Standalone ES5 page: check WebGL support, GPU details, and frame rate.
+ * Test the actual browser rather than relying on device specifications. */
+(function () {
+  var out = document.getElementById('out');
+  var lines = ['UA: ' + navigator.userAgent];
+  function tryCtx(name) {
+    var c = document.createElement('canvas');
+    try { return c.getContext(name); } catch (e) { return null; }
+  }
+  var gl1 = tryCtx('webgl') || tryCtx('experimental-webgl');
+  var gl2 = tryCtx('webgl2');
+  lines.push('WebGL1: ' + (gl1 ? 'OK' : 'NO'));
+  lines.push('WebGL2: ' + (gl2 ? 'OK' : 'NO'));
+  var probe = gl2 || gl1;
+  if (probe) {
+    lines.push('Ver: ' + probe.getParameter(probe.VERSION));
+    lines.push('MaxTex: ' + probe.getParameter(probe.MAX_TEXTURE_SIZE));
+    var ext = probe.getExtension('WEBGL_debug_renderer_info');
+    if (ext) {
+      lines.push('GPU: ' + probe.getParameter(ext.UNMASKED_RENDERER_WEBGL));
+      lines.push('Vendor: ' + probe.getParameter(ext.UNMASKED_VENDOR_WEBGL));
+    }
+  }
+  lines.push('FPS: measuring for 5 seconds…');
+  out.textContent = lines.join('\n');
+  if (!probe) {
+    lines.push('');
+    lines.push('WebGL is unavailable in this browser. Use the dashboard without the 3D view.');
+    out.textContent = lines.join('\n');
+    return;
+  }
+
+  /* Measure frame rate by drawing a rotating cube on the visible canvas. */
+  var cv = document.getElementById('c');
+  var ctx = cv.getContext('webgl2') || cv.getContext('webgl') || cv.getContext('experimental-webgl');
+  if (!ctx) { lines.push('Could not create a WebGL context for the canvas.'); out.textContent = lines.join('\n'); return; }
+
+  var vs = [
+    /* +z */ -1,-1, 1,  -1, 1, 1,   1, 1, 1,   1,-1, 1,
+    /* -z */ -1,-1,-1,  1,-1,-1,   1, 1,-1,   -1, 1,-1,
+    /* +y */ -1, 1, 1,  1, 1, 1,   1, 1,-1,   -1, 1,-1,
+    /* -y */ -1,-1,-1,  -1,-1, 1,  1,-1, 1,   1,-1,-1,
+    /* +x */  1,-1, 1,  1, 1, 1,   1, 1,-1,   1,-1,-1,
+    /* -x */ -1,-1,-1,  -1,-1, 1,  -1, 1, 1,  -1, 1,-1
+  ];
+  var idx = [];
+  for (var i = 0; i < 24; i += 4) {
+    var o = i;
+    idx.push(o, o + 1, o + 2,  o, o + 2, o + 3);
+  }
+  function sh(type, src) {
+    var s = ctx.createShader(type);
+    ctx.shaderSource(s, src);
+    ctx.compileShader(s);
+    return s;
+  }
+  var prog = ctx.createProgram();
+  ctx.attachShader(prog, sh(ctx.VERTEX_SHADER,
+    'attribute vec3 p; uniform float t; void main(){' +
+    'float c=cos(t), s=sin(t); vec3 q=vec3(p.x*c+p.z*s, p.y, p.z*c-p.x*s);' +
+    'float c2=cos(0.7*t), s2=sin(0.7*t);' +
+    'q=vec3(q.x, q.y*c2-q.z*s2, q.y*s2+q.z*c2);' +
+    'gl_Position=vec4(q*1.5, 1.0);}'));
+  ctx.attachShader(prog, sh(ctx.FRAGMENT_SHADER,
+    'precision mediump float; void main(){ gl_FragColor=vec4(0.25,0.85,0.4,1.0); }'));
+  ctx.linkProgram(prog);
+  if (!ctx.getProgramParameter(prog, ctx.LINK_STATUS)) {
+    lines.push('Shader linking failed: ' + ctx.getProgramInfoLog(prog));
+    out.textContent = lines.join('\n');
+    return;
+  }
+  ctx.useProgram(prog);
+  var buf = ctx.createBuffer();
+  ctx.bindBuffer(ctx.ARRAY_BUFFER, buf);
+  ctx.bufferData(ctx.ARRAY_BUFFER, new Float32Array(vs), ctx.STATIC_DRAW);
+  var loc = ctx.getAttribLocation(prog, 'p');
+  ctx.enableVertexAttribArray(loc);
+  ctx.vertexAttribPointer(loc, 3, ctx.FLOAT, false, 0, 0);
+  var ibuf = ctx.createBuffer();
+  ctx.bindBuffer(ctx.ELEMENT_ARRAY_BUFFER, ibuf);
+  ctx.bufferData(ctx.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), ctx.STATIC_DRAW);
+  ctx.clearColor(0.02, 0.04, 0.1, 1.0);
+  var tloc = ctx.getUniformLocation(prog, 't');
+  var frames = 0, t0 = Date.now();
+  function tick(now) {
+    ctx.clear(ctx.COLOR_BUFFER_BIT);
+    ctx.uniform1f(tloc, ((now || 0) - t0) * 0.002);
+    ctx.drawElements(ctx.TRIANGLES, 36, ctx.UNSIGNED_SHORT, 0);
+    frames++;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  setTimeout(function () {
+    var fps = Math.round(frames * 1000 / (Date.now() - t0));
+    lines.push('FPS (rotating cube, 5-second average): ' + fps);
+    lines.push(fps >= 24 ? 'Meets the 24 FPS target in this test.' : 'Below the 24 FPS target in this test.');
+    out.textContent = lines.join('\n');
+  }, 5000);
+})();
+</script>
+</body>
+</html>

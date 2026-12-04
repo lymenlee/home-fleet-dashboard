@@ -1,0 +1,884 @@
+{
+ "omen": {
+  "temps": {
+   "temp1": 66.0,
+   "Tctl": 70.6,
+   "Tccd2": 74.5
+  },
+  "nvme": [
+   {
+    "dev": "nvme-pci-0400",
+    "c": 36.9
+   },
+   {
+    "dev": "nvme-pci-0100",
+    "c": 34.9
+   }
+  ],
+  "tctl_hist": [
+   43.0,
+   41.9,
+   41.6,
+   41.4,
+   41.4,
+   41.1,
+   41.2,
+   41.9,
+   41.9,
+   41.9,
+   43.5,
+   45.2,
+   45.0,
+   44.5,
+   43.9,
+   43.1,
+   42.8,
+   42.6,
+   42.6,
+   41.6,
+   41.8,
+   41.6,
+   68.6,
+   74.5,
+   70.0,
+   64.5,
+   79.1,
+   79.4,
+   79.8,
+   79.4,
+   79.9,
+   79.6,
+   79.5,
+   78.2,
+   65.0,
+   50.9,
+   50.0,
+   47.5,
+   45.8,
+   44.4,
+   43.8,
+   42.8,
+   42.6,
+   42.2,
+   42.9,
+   42.4,
+   42.2,
+   42.0,
+   42.2,
+   42.0,
+   42.1,
+   41.9,
+   41.9,
+   41.9,
+   41.4,
+   41.2,
+   41.4,
+   41.2,
+   41.9,
+   43.4,
+   42.0,
+   41.9,
+   42.1,
+   42.0,
+   42.0,
+   42.0,
+   42.1,
+   42.0,
+   41.9,
+   41.4,
+   41.5,
+   41.5,
+   41.5,
+   41.5,
+   43.1,
+   58.9,
+   72.4,
+   75.6,
+   79.0,
+   78.6,
+   79.6,
+   79.6,
+   73.6,
+   61.2,
+   78.8,
+   78.9,
+   79.9,
+   79.5,
+   79.5,
+   79.1
+  ],
+  "load_hist": [
+   0.75,
+   0.3,
+   0.75,
+   0.5,
+   0.83,
+   0.3,
+   0.92,
+   0.34,
+   0.86,
+   0.37,
+   0.87,
+   0.69,
+   0.95,
+   0.4,
+   0.79,
+   0.32,
+   0.89,
+   0.32,
+   1.01,
+   0.52,
+   0.99,
+   0.36,
+   1.18,
+   1.06,
+   2.12,
+   1.59,
+   2.41,
+   1.62,
+   2.1,
+   1.48,
+   2.02,
+   1.37,
+   2.08,
+   1.43,
+   1.9,
+   0.7,
+   1.25,
+   0.49,
+   1.29,
+   0.47,
+   1.12,
+   0.46,
+   1.07,
+   0.42,
+   1.05,
+   0.39,
+   1.18,
+   0.46,
+   1.16,
+   0.5,
+   1.13,
+   0.48,
+   1.12,
+   0.44,
+   1.26,
+   0.49,
+   1.0,
+   0.43,
+   1.01,
+   0.55,
+   1.01,
+   0.53,
+   0.93,
+   0.47,
+   0.88,
+   0.49,
+   0.8,
+   0.46,
+   0.79,
+   0.53,
+   0.76,
+   0.52,
+   0.69,
+   0.49,
+   0.8,
+   0.58,
+   1.45,
+   1.4,
+   1.65,
+   1.54,
+   1.83,
+   1.69,
+   1.5,
+   1.77,
+   1.35,
+   1.54,
+   1.57,
+   1.61,
+   1.64,
+   1.78
+  ],
+  "load": [
+   "2.91",
+   "1.80",
+   "1.79"
+  ],
+  "ram": [
+   "62Gi",
+   "42Gi"
+  ],
+  "disks": [
+   {
+    "dev": "/dev/dm-0",
+    "target": "/",
+    "size": "3.6T",
+    "used": "1.5T",
+    "pct": "44%"
+   },
+   {
+    "dev": "/dev/nvme0n1p2",
+    "target": "/boot",
+    "size": "2.0G",
+    "used": "242M",
+    "pct": "14%"
+   },
+   {
+    "dev": "/dev/nvme0n1p1",
+    "target": "/boot/efi",
+    "size": "1022M",
+    "used": "8.1M",
+    "pct": "1%"
+   }
+  ],
+  "gpu": {
+   "temp": 62.0,
+   "util": 100.0,
+   "power": 291.08,
+   "vram_used": 21990.0,
+   "vram_total": 24576.0,
+   "driver": "595.99.02"
+  },
+  "net": {
+   "enp6s0": "up",
+   "wlo1": "down",
+   "wlxdemo000001": "down"
+  },
+  "uptime": "up 2 days, 18 hours, 41 minutes"
+ },
+ "nas": {
+  "up": true,
+  "uptime": "17:15:26 up 55 days,  9:01,  0 users,  load average: 1.38, 1.24, 1.19",
+  "load": [
+   "1.38",
+   "1.24",
+   "1.20"
+  ],
+  "cpu_temp": 27.8,
+  "mem": [
+   "3693M",
+   "354M"
+  ],
+  "disks": [
+   {
+    "dev": "rootfs",
+    "target": "/",
+    "size": "1.8G",
+    "used": "77M",
+    "pct": "5%"
+   },
+   {
+    "dev": "/dev/md0",
+    "target": "/volume0",
+    "size": "2.0G",
+    "used": "436M",
+    "pct": "24%"
+   },
+   {
+    "dev": "/dev/loop0",
+    "target": "/share",
+    "size": "944K",
+    "used": "15K",
+    "pct": "2%"
+   },
+   {
+    "dev": "/dev/md1",
+    "target": "/volume1",
+    "size": "17T",
+    "used": "2.1T",
+    "pct": "13%"
+   },
+   {
+    "dev": "/dev/sdb1",
+    "target": "/share/USB2-1",
+    "size": "699G",
+    "used": "379G",
+    "pct": "55%"
+   },
+   {
+    "dev": "/dev/sdb4",
+    "target": "/share/USB2-4",
+    "size": "699G",
+    "used": "433G",
+    "pct": "62%"
+   }
+  ],
+  "net": {
+   "eth0": "up",
+   "eth1": "down"
+  },
+  "volumes": [
+   {
+    "name": "volume1",
+    "level": "single",
+    "state": "healthy",
+    "fstype": "btrfs",
+    "used": "2.1T",
+    "cap": "16.4T"
+   }
+  ],
+  "volumes_ts": "2026-12-01 10:56:53"
+ },
+ "alienware": {
+  "up": true,
+  "uptime": "up 1 week, 5 days, 15 hours, 33 minutes",
+  "load": [
+   "0.14",
+   "0.12",
+   "0.11"
+  ],
+  "gpu": {
+   "temp": 45.0,
+   "util": 0.0,
+   "power": 9.57,
+   "vram_used": 6403.0,
+   "vram_total": 8192.0
+  },
+  "mem": [
+   "15Gi",
+   "5.7Gi"
+  ],
+  "batt": {
+   "cap": "100",
+   "status": "Full",
+   "health": "Good"
+  },
+  "net": {
+   "enp46s0": "down",
+   "wlp0s20f3": "up"
+  },
+  "disks": [
+   {
+    "dev": "/dev/nvme0n1p6",
+    "target": "/",
+    "size": "205G",
+    "used": "118G",
+    "pct": "61%"
+   },
+   {
+    "dev": "/dev/nvme0n1p5",
+    "target": "/boot",
+    "size": "1.9G",
+    "used": "1.2G",
+    "pct": "66%"
+   },
+   {
+    "dev": "/dev/nvme1n1p3",
+    "target": "/mnt/windata",
+    "size": "1.9T",
+    "used": "123M",
+    "pct": "1%"
+   },
+   {
+    "dev": "/dev/nvme1n1p2",
+    "target": "/mnt/bigdata",
+    "size": "1.8T",
+    "used": "257G",
+    "pct": "15%"
+   },
+   {
+    "dev": "/dev/nvme0n1p1",
+    "target": "/boot/efi",
+    "size": "296M",
+    "used": "108M",
+    "pct": "37%"
+   }
+  ],
+  "cpu_temp": 47.0,
+  "fan_cpu": 397,
+  "fan_gpu": 573,
+  "nvme_temp": 35.9
+ },
+ "codex": {
+  "up": true,
+  "plan": "plus",
+  "reached": null,
+  "primary": {
+   "used_percent": 0.0,
+   "window_minutes": 300,
+   "resets_at": 1794106142
+  },
+  "secondary": {
+   "used_percent": 0.0,
+   "window_minutes": 10080,
+   "resets_at": 1794465481
+  },
+  "has_credits": false,
+  "snap_ts": "11-07 15:58",
+  "age_min": 34276,
+  "gpt_usage": {
+   "tokens_5h": 0,
+   "tokens_7d": 19332816.37739946,
+   "local_5h": 0.0,
+   "local_7d": 14107925.940853737,
+   "remote_5h": 0.0,
+   "remote_7d": 5224890.436545722,
+   "last_local": 1796103530.5176709,
+   "last_remote": 1796050871.1109939
+  },
+  "src": "local"
+ },
+ "printer": {
+  "up": true,
+  "ip": "203.0.113.42",
+  "cups": "active",
+  "state": "idle",
+  "since": "Mon 17 Nov 2026 08:34:33 PM CST",
+  "jobs": 0
+ },
+ "claude": {
+  "up": false,
+  "reason": "No quota snapshot in this sample"
+ },
+ "hermes": {
+  "gateway": {
+   "state": "active",
+   "restarts": 1,
+   "pid": 1420,
+   "since": "Mon 2026-11-30 22:08:08 CST",
+   "starts_24h": 1
+  },
+  "version": "",
+  "sessions": {
+   "total": 830,
+   "active24h": 27,
+   "last_activity": "12-01 11:15"
+  },
+  "model": "demo-local-chat-27b",
+  "model_base": "http://localhost:8080/v1",
+  "fallback": [
+   "anthropic/claude-sonnet-5",
+   "openai-codex/gpt-6-sol"
+  ]
+ },
+ "ninfer": {
+  "h90": null,
+  "h80": {
+   "status": "ok",
+   "max_context": 131072,
+   "model": "demo-local-chat-27b",
+   "family": null,
+   "images": true,
+   "api_key": false,
+   "image_generation": false,
+   "loaded": true,
+   "service": "strata"
+  },
+  "h124": null,
+  "backend": "unknown",
+  "model": "\u2014",
+  "ctx": "\u2014",
+  "proc": null,
+  "gpu": {
+   "temp": 62.0,
+   "util": 100.0,
+   "power": 291.08,
+   "vram_used": 21990.0,
+   "vram_total": 24576.0,
+   "driver": "595.99.02"
+  },
+  "speed_1m": {
+   "tps": null,
+   "req_done": 0,
+   "note": "no inference activity in the last 1 minute"
+  },
+  "speed_1h": {
+   "tps": null,
+   "req_done": 0,
+   "note": "no inference activity in the last 1 hour"
+  },
+  "speed_routea_1m": {
+   "tps": null,
+   "req_done": 0,
+   "note": "no inference activity in the last 1 minute"
+  },
+  "speed_routea_1h": {
+   "tps": null,
+   "req_done": 0,
+   "note": "no inference activity in the last 1 hour"
+  },
+  "speed_strata": {
+   "tps": null,
+   "req_done": 0,
+   "note": "current main engine is not Strata"
+  },
+  "task": null,
+  "consolidation": {
+   "active": false,
+   "pending": 0,
+   "note": "idle"
+  }
+ },
+ "qwen35_9b": {
+  "up": true,
+  "url": "http://203.0.113.21:8310",
+  "service": {
+   "state": "idle",
+   "restarts": null,
+   "starts_24h": 0
+  },
+  "reason": null,
+  "status": "ok",
+  "port": 8310,
+  "engine": "embed",
+  "model": "BAAI/bge-m3",
+  "mode": "daily",
+  "embed": {
+   "port": 8310,
+   "model": "BAAI/bge-m3",
+   "up": true,
+   "dim": 1024,
+   "uptime": "3-21:15:35"
+  },
+  "engine_uptime": "3-21:15:35",
+  "speed_1m": null,
+  "speed_1h": null,
+  "speed_6h": null,
+  "speed_24h": null,
+  "task": "TTS offline \u00b7 image-gen offline",
+  "tts": {
+   "port": 8191,
+   "health": null,
+   "state": "failed",
+   "restarts": 61,
+   "active": false,
+   "status": "offline"
+  },
+  "sd15": {
+   "up": false,
+   "port": null,
+   "active": false,
+   "last_log": "",
+   "generating": false,
+   "status": "offline"
+  },
+  "gpu": {
+   "temp": 45,
+   "util": 0,
+   "vram_used": 6403,
+   "vram_total": 8192,
+   "power": 9.64
+  },
+  "engines": [
+   "Embedding \u00b7 bge-m3 2388 MiB",
+   "Embedding \u00b7 bge-m3 4000 MiB"
+  ],
+  "ctx": null,
+  "np": null,
+  "quant": null,
+  "mtp": null,
+  "cmd": null
+ },
+ "todo": [
+  {
+   "num": "1",
+   "title": "Review device health alerts",
+   "status": "\u23f3 Pending",
+   "priority": "\ud83d\udfe2 Low"
+  },
+  {
+   "num": "2",
+   "title": "Run a GPU benchmark",
+   "status": "\ud83d\udd28 In progress",
+   "priority": "\ud83d\udd34 High"
+  },
+  {
+   "num": "3",
+   "title": "Compare model configurations",
+   "status": "\ud83d\udd28 In progress",
+   "priority": "\ud83d\udfe1 Med"
+  },
+  {
+   "num": "4",
+   "title": "Review storage utilization",
+   "status": "\u23f3 Pending",
+   "priority": "\ud83d\udfe2 Low"
+  },
+  {
+   "num": "5",
+   "title": "Check backup coverage",
+   "status": "\u23f3 Pending",
+   "priority": "\ud83d\udfe1 Med"
+  },
+  {
+   "num": "6",
+   "title": "Document the demo network",
+   "status": "\ud83d\udca1 Idea",
+   "priority": "\ud83d\udfe2 Low"
+  },
+  {
+   "num": "7",
+   "title": "Update the equipment inventory",
+   "status": "\u23f3 Watch",
+   "priority": "\ud83d\udfe2 Low"
+  },
+  {
+   "num": "8",
+   "title": "Review inference throughput",
+   "status": "\ud83d\udcda Learning",
+   "priority": "\ud83d\udfe2 Low"
+  },
+  {
+   "num": "9",
+   "title": "Check the dashboard shortcuts",
+   "status": "\ud83d\udd28 In progress",
+   "priority": "\ud83d\udfe1 Med"
+  },
+  {
+   "num": "10",
+   "title": "Test a disk-health alert",
+   "status": "\u23f3 Pending",
+   "priority": "\ud83d\udfe1 Med"
+  },
+  {
+   "num": "11",
+   "title": "Review memory utilization",
+   "status": "\ud83d\udca1 Idea",
+   "priority": "\ud83d\udfe2 Low"
+  },
+  {
+   "num": "12",
+   "title": "Write the demo setup guide",
+   "status": "\ud83d\udd28 In progress",
+   "priority": "\ud83d\udd34 High"
+  }
+ ],
+ "todoist": {
+  "ok": true,
+  "count": 16,
+  "items": [
+   {
+    "content": "Check the backup status",
+    "priority": 3,
+    "project": "Home",
+    "due": "2026-11-29"
+   },
+   {
+    "content": "Label the spare cables",
+    "priority": 2,
+    "project": "Home",
+    "due": "2026-12-05"
+   },
+   {
+    "content": "Review the equipment checklist",
+    "priority": 3,
+    "project": "Home",
+    "due": "2026-12-08"
+   },
+   {
+    "content": "Update the maintenance calendar",
+    "priority": 2,
+    "project": "Side project",
+    "due": "2026-12-12"
+   },
+   {
+    "content": "Test a sample restore",
+    "priority": 2,
+    "project": "Home",
+    "due": "2026-12-01"
+   },
+   {
+    "content": "Check the display settings",
+    "priority": 4,
+    "project": "Home",
+    "due": "2026-11-27"
+   },
+   {
+    "content": "Review the demo documentation",
+    "priority": 1,
+    "project": "Side project",
+    "due": "2026-12-15"
+   },
+   {
+    "content": "Validate TV layout",
+    "priority": 4,
+    "project": "Fun",
+    "due": "2026-11-30"
+   },
+   {
+    "content": "Inspect sample storage metrics",
+    "priority": 3,
+    "project": "Hobby",
+    "due": "2026-12-03"
+   },
+   {
+    "content": "Review the update schedule",
+    "priority": 2,
+    "project": "Fun",
+    "due": "2026-12-06"
+   },
+   {
+    "content": "Check the lab inventory",
+    "priority": 3,
+    "project": "Home",
+    "due": "2026-11-26"
+   },
+   {
+    "content": "Read the setup guide",
+    "priority": 2,
+    "project": "Learning",
+    "due": "2026-12-10"
+   },
+   {
+    "content": "Verify the local demo",
+    "priority": 3,
+    "project": "Home",
+    "due": "2026-12-14"
+   },
+   {
+    "content": "Review the weekly status report",
+    "priority": 1,
+    "project": "Side project",
+    "due": "2026-12-18"
+   },
+   {
+    "content": "Clean a spare test machine",
+    "priority": 2,
+    "project": "Home",
+    "due": "2026-12-02"
+   },
+   {
+    "content": "Check the test fixture",
+    "priority": 2,
+    "project": "Hobby",
+    "due": "2026-12-09"
+   }
+  ]
+ },
+ "cron": [
+  {
+   "name": "Refresh demo inventory",
+   "sched": "every 60m",
+   "enabled": true,
+   "last": "completed",
+   "last_ts": "2026-12-01T10:15:56-06:00",
+   "next_": "2026-12-01T12:15:56-06:00"
+  },
+  {
+   "name": "Daily device health sweep (read-only)",
+   "sched": "every 24h",
+   "enabled": true,
+   "last": "completed",
+   "last_ts": "2026-12-01T09:15:56-06:00",
+   "next_": "2026-12-01T13:15:56-06:00"
+  },
+  {
+   "name": "Nightly NAS backup (rolling, 4 generations)",
+   "sched": "every 24h",
+   "enabled": true,
+   "last": "completed",
+   "last_ts": "2026-12-01T08:15:56-06:00",
+   "next_": "2026-12-01T14:15:56-06:00"
+  },
+  {
+   "name": "Weekly used-GPU price watch",
+   "sched": "every 168h",
+   "enabled": true,
+   "last": "completed",
+   "last_ts": "2026-12-01T07:15:56-06:00",
+   "next_": "2026-12-01T15:15:56-06:00"
+  },
+  {
+   "name": "Weekly system-log analysis",
+   "sched": "every 168h",
+   "enabled": true,
+   "last": "completed",
+   "last_ts": "2026-12-01T06:15:56-06:00",
+   "next_": "2026-12-01T16:15:56-06:00"
+  },
+  {
+   "name": "Weekly large-files check",
+   "sched": "every 168h",
+   "enabled": true,
+   "last": "completed",
+   "last_ts": "2026-12-01T05:15:56-06:00",
+   "next_": "2026-12-01T12:15:56-06:00"
+  },
+  {
+   "name": "Daily news radar (Reddit + GitHub)",
+   "sched": "every 24h",
+   "enabled": true,
+   "last": "completed",
+   "last_ts": "2026-12-01T10:15:56-06:00",
+   "next_": "2026-12-01T13:15:56-06:00"
+  },
+  {
+   "name": "Daily failed-login monitor",
+   "sched": "every 24h",
+   "enabled": true,
+   "last": "completed",
+   "last_ts": "2026-12-01T09:15:56-06:00",
+   "next_": "2026-12-01T14:15:56-06:00"
+  },
+  {
+   "name": "Model-engine watchdog",
+   "sched": "every 15m",
+   "enabled": true,
+   "last": "completed",
+   "last_ts": "2026-12-01T08:15:56-06:00",
+   "next_": "2026-12-01T15:15:56-06:00"
+  },
+  {
+   "name": "Weekly model-research digest",
+   "sched": "every 168h",
+   "enabled": true,
+   "last": "completed",
+   "last_ts": "2026-12-01T07:15:56-06:00",
+   "next_": "2026-12-01T16:15:56-06:00"
+  },
+  {
+   "name": "Monthly API-usage report",
+   "sched": "every 720h",
+   "enabled": true,
+   "last": "completed",
+   "last_ts": "2026-12-01T06:15:56-06:00",
+   "next_": "2026-12-01T12:15:56-06:00"
+  },
+  {
+   "name": "Disk SMART daily check",
+   "sched": "every 24h",
+   "enabled": true,
+   "last": "completed",
+   "last_ts": "2026-12-01T05:15:56-06:00",
+   "next_": "2026-12-01T13:15:56-06:00"
+  }
+ ],
+ "nas_smart": {
+  "ts": "2026-12-01 10:56:53",
+  "disks": {
+   "success": true,
+   "disks": [
+    {
+     "did": 0,
+     "dev": "sda",
+     "model": "ST18000NT001-3NF101",
+     "serial": "DEMO-DISK-001",
+     "fwver": "EN01",
+     "size": 17578328064,
+     "4k": false,
+     "nvme": "false",
+     "rotated": "true",
+     "type": "SATA",
+     "port": 1,
+     "slot": 1,
+     "boxname": "AS6704T",
+     "dispname": "AS6704T",
+     "style": "tower",
+     "volume": "volume1",
+     "holder": "volume1",
+     "temp": 37,
+     "state": "normal",
+     "error": "none",
+     "hdd_status": "sync",
+     "smart_status": "Healthy",
+     "badblock": "no_error",
+     "seagate_device": 2,
+     "ironwolf": "ironwolf_pro",
+     "last_result": 0,
+     "scan": false
+    }
+   ]
+  }
+ },
+ "ts": "2026-12-01 11:15:56"
+}
